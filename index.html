@@ -1,0 +1,62 @@
+clientY);
+});
+canvas.addEventListener('touchmove', e => {
+  if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+});
+canvas.addEventListener('touchend', onUp);
+
+canvas.addEventListener('wheel', e => {
+  zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001));
+});
+
+function animate() {
+  ctx.clearRect(0, 0, w, h);
+
+  if (!isDragging) targetRotY += 0.006;
+  rotX += (targetRotX - rotX) * 0.08;
+  rotY += (targetRotY - rotY) * 0.08;
+
+  const baseScale = Math.min(w, h) / 42 * zoom;
+  const cx = w / 2, cy = h / 2 + 10;
+
+  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+  const projected = points.map(p => {
+    let x1 = p.x * cosY - p.z * sinY;
+    let z1 = p.z * cosY + p.x * sinY;
+    let y1 = p.y * cosX - z1 * sinX;
+    let z2 = z1 * cosX + p.y * sinX;
+
+    const perspective = 32 / (32 + z2);
+    return {
+      sx: cx + x1 * baseScale * perspective,
+      sy: cy + y1 * baseScale * perspective,
+      z: z2,
+      scale: perspective,
+      text: p.text,
+      size: p.size,
+      hue: p.hue
+    };
+  });
+
+  projected.sort((a, b) => b.z - a.z);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (const p of projected) {
+    const alpha = Math.max(0.18, Math.min(1, (16 - p.z) / 26));
+    ctx.font = bold ${Math.round(p.size * p.scale)}px system-ui, sans-serif;
+    ctx.fillStyle = hsla(${p.hue}, 100%, 72%, ${alpha});
+    ctx.shadowColor = hsla(${p.hue}, 100%, 55%, ${alpha * 0.8});
+    ctx.shadowBlur = 10 * p.scale;
+    ctx.fillText(p.text, p.sx, p.sy);
+  }
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
