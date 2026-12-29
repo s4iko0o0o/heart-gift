@@ -1,108 +1,41 @@
-function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth;
-  h = window.innerHeight;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-resize();
-window.addEventListener('resize', resize);
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>كل عام وانتي كل سنيني</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at center,#1b0916 0%,#070308 75%);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#fff;touch-action:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+.banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 18px;border-radius:999px;background:rgba(255,70,130,0.22);border:1px solid rgba(255,160,200,0.45);font-size:clamp(15px,3vw,24px);font-weight:700;text-shadow:0 0 16px rgba(255,80,150,0.95);pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
 <div class="banner">كل عام وانتي كل سنيني</div>
-const names = [
-  'حسناء', 'حساني', 'حيدتي', 'فردوستي', 'اميره',
-  'الملكه سنرلا', 'سينيوريتا', 'عصفورتي', 'ملاكي'
-];
-
-const points = [];
-const total = 240;
-for (let i = 0; i < total; i++) {
-  const t = (Math.PI * 2 * i) / total;
-  const hx = 16 * Math.pow(Math.sin(t), 3);
-  const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-  const layer = (i % 3 - 1) * 3.2;
-  const isLabel = i % 26 === 0;
-  points.push({
-    x: hx + (Math.random() - 0.5) * 1.4,
-    y: hy + (Math.random() - 0.5) * 1.4,
-    z: layer + (Math.random() - 0.5) * 2.2,
-    text: isLabel ? names[(i / 26) % names.length] : '♥',
-    size: isLabel ? 16 : 11,
-    hue: 330 + ((i * 7) % 35)
-  });
-}
-
-let rotX = 0, rotY = 0, targetRotX = 0, targetRotY = 0;
-let zoom = 1, isDragging = false, lastX = 0, lastY = 0;
-
-function onDown(x, y) { isDragging = true; lastX = x; lastY = y; }
-function onMove(x, y) {
-  if (!isDragging) return;
-  targetRotY += (x - lastX) * 0.008;
-  targetRotX += (y - lastY) * 0.008;
-  lastX = x; lastY = y;
-}
-function onUp() { isDragging = false; }
-
-canvas.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
-window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
-window.addEventListener('mouseup', onUp);
-
-canvas.addEventListener('touchstart', e => {
-  if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
-canvas.addEventListener('touchmove', e => {
-  if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
-canvas.addEventListener('touchend', onUp);
-
-canvas.addEventListener('wheel', e => {
-  zoom = Math.max(0.5, Math.min(2.2, zoom - e.deltaY * 0.001));
-}, { passive: true });
-
-function animate() {
-  ctx.clearRect(0, 0, w, h);
-  if (!isDragging) targetRotY += 0.006;
-  rotX += (targetRotX - rotX) * 0.08;
-  rotY += (targetRotY - rotY) * 0.08;
-
-  const baseScale = (Math.min(w, h) / 42) * zoom;
-  const cx = w / 2, cy = h / 2 + 10;
-  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-
-  const projected = points.map(p => {
-    const x1 = p.x * cosY - p.z * sinY;
-    const z1 = p.z * cosY + p.x * sinY;
-    const y1 = p.y * cosX - z1 * sinX;
-    const z2 = z1 * cosX + p.y * sinX;
-    const perspective = 32 / (32 + z2);
-    return {
-      sx: cx + x1 * baseScale * perspective,
-      sy: cy + y1 * baseScale * perspective,
-      z: z2,
-      scale: perspective,
-      text: p.text,
-      size: p.size,
-      hue: p.hue
-    };
-  });
-
-  projected.sort((a, b) => b.z - a.z);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  for (const p of projected) {
-    const alpha = Math.max(0.22, Math.min(1, (16 - p.z) / 26));
-    ctx.fillStyle = `hsla(${p.hue}, 100%, 70%, ${alpha})`;
-    ctx.shadowColor = dpr = Math.min(window.devicePixelRatio || 1,
-    ctx.shadowBlur = 10 * p.scale;
-    ctx.font =ePixelRatio || 1, 2);
-  w = window.innerWidth;
-  h = window.innerHeight;
-  ca
-    ctx.fillText(p.text, p.sx, p.sy);
-  }
-  requestAnimationFrame(animate);
-}
+<canvas id="scene"></canvas>
+<script>
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+let w=0,h=0,dpr=1;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=window.innerWidth;h=window.innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+resize();addEventListener('resize',resize);
+const names=['حسناء','حساني','حيدتي','فردوستي','اميره','الملكه سنرلا','سينيوريتا','عصفورتي','ملاكي'];
+const points=[],total=240;
+for(let i=0;i<total;i++){const t=(Math.PI*2*i)/total,hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),layer=(i%3-1)*3.2,isLabel=i%26===0;points.push({x:hx+(Math.random()-0.5)*1.4,y:hy+(Math.random()-0.5)*1.4,z:layer+(Math.random()-0.5)*2.2,text:isLabel?names[(i/26)%names.length]:'♥',size:isLabel?16:11,hue:330+((i*7)%35)})}
+let rotX=0,rotY=0,targetRotX=0,targetRotY=0,zoom=1,isDragging=false,lastX=0,lastY=0;
+function onDown(x,y){isDragging=true;lastX=x;lastY=y}
+function onMove(x,y){if(!isDragging)return;targetRotY+=(x-lastX)*0.008;targetRotX+=(y-lastY)*0.008;lastX=x;lastY=y}
+function onUp(){isDragging=false}
+canvas.addEventListener('mousedown',e=>onDown(e.clientX,e.clientY));
+addEventListener('mousemove',e=>onMove(e.clientX,e.clientY));
+addEventListener('mouseup',onUp);
+canvas.addEventListener('touchstart',e=>{if(e.touches.length===1)onDown(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+canvas.addEventListener('touchmove',e=>{if(e.touches.length===1)onMove(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+canvas.addEventListener('touchend',onUp);
+canvas.addEventListener('wheel',e=>{zoom=Math.max(0.5,Math.min(2.2,zoom-e.deltaY*0.001))},{passive:true});
+function animate(){ctx.clearRect(0,0,w,h);if(!isDragging)targetRotY+=0.006;rotX+=(targetRotX-rotX)*0.08;rotY+=(targetRotY-rotY)*0.08;const baseScale=(Math.min(w,h)/42)*zoom,cx=w/2,cy=h/2+10,cosY=Math.cos(rotY),sinY=Math.sin(rotY),cosX=Math.cos(rotX),sinX=Math.sin(rotX);const projected=points.map(p=>{const x1=p.x*cosY-p.z*sinY,z1=p.z*cosY+p.x*sinY,y1=p.y*cosX-z1*sinX,z2=z1*cosX+p.y*sinX,perspective=32/(32+z2);return{sx:cx+x1*baseScale*perspective,sy:cy+y1*baseScale*perspective,z:z2,scale:perspective,text:p.text,size:p.size,hue:p.hue}});projected.sort((a,b)=>b.z-a.z);ctx.textAlign='center';ctx.textBaseline='middle';for(const p of projected){const alpha=Math.max(0.22,Math.min(1,(16-p.z)/26));ctx.fillStyle=`hsla(${p.hue},100%,70%,${alpha})`;ctx.shadowColor=`hsla(${p.hue},100%,55%,${alpha*0.8})`;ctx.shadowBlur=10*p.scale;ctx.font=`bold ${Math.max(9,Math.round(p.size*p.scale))}px system-ui,sans-serif`;ctx.fillText(p.text,p.sx,p.sy)}requestAnimationFrame(animate)}
 animate();
+</script>
+</body>
+</html>
